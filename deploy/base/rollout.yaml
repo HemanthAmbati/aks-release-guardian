@@ -1,0 +1,34 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata: {name: checkout, namespace: checkout-prod, labels: {app: checkout}}
+spec:
+  replicas: 4
+  revisionHistoryLimit: 3
+  selector: {matchLabels: {app: checkout}}
+  template:
+    metadata: {labels: {app: checkout}}
+    spec:
+      containers:
+      - name: checkout
+        image: checkout:1.0.0
+        ports: [{containerPort: 8080}]
+        env: [{name: ENVIRONMENT, value: prod}]
+        readinessProbe: {httpGet: {path: /healthz, port: 8080}, periodSeconds: 5}
+        resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {cpu: 500m, memory: 512Mi}}
+        securityContext: {allowPrivilegeEscalation: false, runAsNonRoot: true, capabilities: {drop: [ALL]}}
+  strategy:
+    canary:
+      maxSurge: 25%
+      maxUnavailable: 0
+      canaryService: checkout-canary
+      stableService: checkout-stable
+      steps:
+      - setWeight: 10
+      - pause: {duration: 5m}
+      - analysis: {templates: [{templateName: checkout-guardian}]}
+      - setWeight: 25
+      - analysis: {templates: [{templateName: checkout-guardian}]}
+      - setWeight: 50
+      - pause: {duration: 10m}
+      - analysis: {templates: [{templateName: checkout-guardian}]}
+      - setWeight: 100
