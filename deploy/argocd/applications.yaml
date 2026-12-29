@@ -1,0 +1,56 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: checkout-dev, namespace: argocd, labels: {environment: dev}}
+spec:
+  project: aks-release-guardian
+  source:
+    repoURL: https://github.com/HemanthAmbati/aks-release-guardian.git
+    targetRevision: main
+    path: deploy/overlays/dev
+  destination: {server: https://kubernetes.default.svc, namespace: checkout-dev}
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: checkout-preprod, namespace: argocd, labels: {environment: preprod}}
+spec:
+  project: aks-release-guardian
+  source:
+    repoURL: https://github.com/HemanthAmbati/aks-release-guardian.git
+    targetRevision: main
+    path: deploy/overlays/preprod
+  destination: {server: https://kubernetes.default.svc, namespace: checkout-preprod}
+  syncPolicy:
+    {}
+    syncOptions: [CreateNamespace=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: checkout-prod, namespace: argocd, labels: {environment: prod}}
+spec:
+  project: aks-release-guardian
+  source:
+    repoURL: https://github.com/HemanthAmbati/aks-release-guardian.git
+    targetRevision: main
+    path: deploy/overlays/prod
+  destination: {server: https://kubernetes.default.svc, namespace: checkout-prod}
+  syncPolicy:
+    {}
+    syncOptions: [CreateNamespace=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: checkout-dr, namespace: argocd, labels: {environment: dr}}
+spec:
+  project: aks-release-guardian
+  source:
+    repoURL: https://github.com/HemanthAmbati/aks-release-guardian.git
+    targetRevision: main
+    path: deploy/overlays/dr
+  destination: {server: https://kubernetes.default.svc, namespace: checkout-dr}
+  syncPolicy:
+    {}
+    syncOptions: [CreateNamespace=true]
+---
